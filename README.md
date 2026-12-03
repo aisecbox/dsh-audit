@@ -8,6 +8,10 @@ Complemento (bundle) para [DeepSeek Harness](https://github.com/deepseek-ai/dsh)
 que añade la revisión de seguridad de **AiSecBox** a la app: escanear, triar,
 anotar en la checklist compartida, aplicar parches de dependencias y resumir.
 
+Repositorio: [`aisecbox/dsh-audit`](https://github.com/aisecbox/dsh-audit). El
+paquete npm se llama `dsh-aisecbox-audit` porque `dsh-audit` ya está ocupado en
+npm por otro plugin del ecosistema.
+
 Responde al flujo que ya se seguía a mano en los proyectos `saas-*`:
 
 ## Instalación
@@ -20,7 +24,7 @@ Sustituye `<perfil>` por el perfil que uses (`desktop`, `web`, el que sea).
 También funciona desde este repositorio, sin pasar por npm:
 
 ```sh
-dsh plugin --profile <perfil> add github:aisecbox/dsh-aisecbox-audit
+dsh plugin --profile <perfil> add github:aisecbox/dsh-audit
 ```
 
 El paquete es JavaScript plano, sin `prepare` ni scripts de build, así que la

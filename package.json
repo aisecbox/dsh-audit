@@ -33,11 +33,11 @@
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/aisecbox/dsh-aisecbox-audit.git"
+    "url": "git+https://github.com/aisecbox/dsh-audit.git"
   },
-  "homepage": "https://github.com/aisecbox/dsh-aisecbox-audit#readme",
+  "homepage": "https://github.com/aisecbox/dsh-audit#readme",
   "bugs": {
-    "url": "https://github.com/aisecbox/dsh-aisecbox-audit/issues"
+    "url": "https://github.com/aisecbox/dsh-audit/issues"
   },
   "publishConfig": {
     "access": "public"
@@ -46,7 +46,9 @@
     "dsh": ">=0.2.0 <0.3.0"
   },
   "dsh": {
-    "bundle": { "patch": "./cordis.patch.yml" },
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
     "client": {
       "platform": "web",
       "immediately": true,
