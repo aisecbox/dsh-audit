@@ -122,6 +122,12 @@ npm pack --dry-run                # qué se publica
 El workflow [validate](.github/workflows/validate.yml) ejecuta esas comprobaciones
 en cada push y pull request.
 
+Publicar: crea un GitHub Release con un tag `vX.Y.Z` que coincida con la versión
+de `package.json`. El workflow [publish](.github/workflows/publish.yml) comprueba
+el tag, repite los checks y publica en npm con provenance (un pre-release va al
+dist-tag `next`). Necesita el secreto `NPM_TOKEN` del repositorio: un token
+granular con permiso de escritura sobre `@aisecbox` y bypass de 2FA.
+
 Prueba local en un perfil desechable:
 
 ```sh
