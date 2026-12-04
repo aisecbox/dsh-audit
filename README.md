@@ -8,11 +8,7 @@ Complemento (bundle) para [DeepSeek Harness](https://github.com/deepseek-ai/dsh)
 que añade la revisión de seguridad de **AiSecBox** a la app: escanear, triar,
 anotar en la checklist compartida, aplicar parches de dependencias y resumir.
 
-Repositorio: [`aisecbox/dsh-audit`](https://github.com/aisecbox/dsh-audit). Se
-publica en npm como `@aisecbox/dsh-audit`: el nombre sin scope `dsh-audit` ya
-está ocupado por otro plugin del ecosistema, y el scope deja claro de quién es.
-
-Responde al flujo que ya se seguía a mano en los proyectos `saas-*`:
+Repositorio: [`aisecbox/dsh-audit`](https://github.com/aisecbox/dsh-audit).
 
 ## Instalación
 
@@ -98,8 +94,8 @@ el modelo y el modo de permisos de esa conversación.
 
 ## Límites
 
-- Es una revisión operativa, no el informe formal de la skill `security-audit`
-  con sus artefactos y validadores; si quieres ese contrato, pídelo aparte.
+- Es una revisión operativa, no un informe formal de una skill como `security-audit`
+  de CloudFlare con sus artefactos y validadores…
 - Las entradas del menú dependen del servicio de menús contextuales y del
   comando del Host: si el bundle está desactivado, no aparecen ni el comando ni
   las entradas.
