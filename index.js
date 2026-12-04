@@ -1,5 +1,5 @@
 /**
- * Host half of `dsh-aisecbox-audit`.
+ * Host half of `@aisecbox/dsh-audit`.
  *
  * One operation, two callers: the `/aisecbox-review` command builds the
  * AiSecBox review brief from the Session's own working directory and admits it

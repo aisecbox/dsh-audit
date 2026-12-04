@@ -1,6 +1,6 @@
-# dsh-aisecbox-audit
+# @aisecbox/dsh-audit
 
-[![npm](https://img.shields.io/npm/v/dsh-aisecbox-audit)](https://www.npmjs.com/package/dsh-aisecbox-audit)
+[![npm](https://img.shields.io/npm/v/@aisecbox/dsh-audit)](https://www.npmjs.com/package/@aisecbox/dsh-audit)
 [![license](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 [![dsh](https://img.shields.io/badge/dsh-%3E%3D0.2.0%20%3C0.3.0-0b7285)](https://github.com/deepseek-ai/dsh)
 
@@ -8,16 +8,16 @@ Complemento (bundle) para [DeepSeek Harness](https://github.com/deepseek-ai/dsh)
 que añade la revisión de seguridad de **AiSecBox** a la app: escanear, triar,
 anotar en la checklist compartida, aplicar parches de dependencias y resumir.
 
-Repositorio: [`aisecbox/dsh-audit`](https://github.com/aisecbox/dsh-audit). El
-paquete npm se llama `dsh-aisecbox-audit` porque `dsh-audit` ya está ocupado en
-npm por otro plugin del ecosistema.
+Repositorio: [`aisecbox/dsh-audit`](https://github.com/aisecbox/dsh-audit). Se
+publica en npm como `@aisecbox/dsh-audit`: el nombre sin scope `dsh-audit` ya
+está ocupado por otro plugin del ecosistema, y el scope deja claro de quién es.
 
 Responde al flujo que ya se seguía a mano en los proyectos `saas-*`:
 
 ## Instalación
 
 ```sh
-dsh plugin --profile <perfil> add dsh-aisecbox-audit
+dsh plugin --profile <perfil> add @aisecbox/dsh-audit
 ```
 
 Sustituye `<perfil>` por el perfil que uses (`desktop`, `web`, el que sea).
@@ -34,7 +34,7 @@ estaba abierto; el cliente web necesita además recargar la página.
 Desinstalar:
 
 ```sh
-dsh plugin --profile <perfil> remove dsh-aisecbox-audit
+dsh plugin --profile <perfil> remove @aisecbox/dsh-audit
 ```
 
 ## Dónde aparece
@@ -126,7 +126,7 @@ Prueba local en un perfil desechable:
 
 ```sh
 dsh plugin --profile demo add .
-dsh plugin --profile demo add dsh-aisecbox-audit   # desde npm, en un perfil real
+dsh plugin --profile demo add @aisecbox/dsh-audit   # desde npm, en un perfil real
 ```
 
 ## Licencia

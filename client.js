@@ -1,5 +1,5 @@
 /**
- * Browser half of `dsh-aisecbox-audit`.
+ * Browser half of `@aisecbox/dsh-audit`.
  *
  * Adds one action to the menus the app already ships for a conversation and
  * for a workspace, both labelled "Revisar con AiSecBox" and marked with the
@@ -15,7 +15,7 @@
  */
 
 window.__ModuleLoader__.load({
-  id: 'dsh-aisecbox-audit',
+  id: '@aisecbox/dsh-audit',
   factory(require) {
     const NS = 'aisecboxAudit'
     const React = require('react')

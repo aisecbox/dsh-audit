@@ -1,6 +1,6 @@
-# dsh-aisecbox-audit bundle patch: one Host row registering the
+# @aisecbox/dsh-audit bundle patch: one Host row registering the
 # /aisecbox-review command, plus the browser half that adds
 # "Revisar con AiSecBox" to the conversation and workspace "..." menus.
 - insert:
     - id: aisecbox-audit
-      name: dsh-aisecbox-audit
+      name: '@aisecbox/dsh-audit'

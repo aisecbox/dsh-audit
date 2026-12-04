@@ -28,7 +28,7 @@ function json(relative) {
 
 const pkg = json('package.json')
 
-expect(/^[a-z0-9][a-z0-9._-]*$/.test(pkg.name), 'package.json name must be an installable npm name')
+expect(/^(?:@[a-z0-9][a-z0-9._-]*\/)?[a-z0-9][a-z0-9._-]*$/.test(pkg.name), 'package.json name must be an installable npm name')
 expect(/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/.test(pkg.version), 'package.json version must be semver')
 expect(pkg.type === 'module', 'package.json type must be "module"')
 expect(pkg.private !== true, 'package.json must not be private when it is published')
@@ -43,7 +43,10 @@ if (typeof pkg.dsh?.bundle?.patch === 'string') {
   expect(existsSync(patchPath), `dsh.bundle.patch points at a missing file: ${pkg.dsh.bundle.patch}`)
   if (existsSync(patchPath)) {
     const patch = readFileSync(patchPath, 'utf8')
-    expect(patch.includes(`name: ${pkg.name}`), `dsh.bundle.patch must insert a row named ${pkg.name}`)
+    const literal = pkg.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+    // YAML reserves a leading '@', so a scoped row name may be quoted.
+    const rowName = new RegExp(`^\\s*name:\\s*['"]?${literal}['"]?\\s*(?:#.*)?$`, 'm')
+    expect(rowName.test(patch), `dsh.bundle.patch must insert a row named ${pkg.name}`)
   }
 }
 

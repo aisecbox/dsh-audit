@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- El paquete se publica como **`@aisecbox/dsh-audit`** (antes
+  `dsh-aisecbox-audit`); la fila del bundle y el module id del cliente usan
+  ese mismo nombre.
 - La entrada del menú «...» de un workspace pasa a llamarse **Revisar con
   AiSecBox**, igual que la de una conversación.
 - Ambas entradas muestran el icono de escudo en el menú.
