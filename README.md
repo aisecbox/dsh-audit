@@ -39,12 +39,13 @@ dsh plugin --profile <perfil> remove dsh-aisecbox-audit
 
 ## Dónde aparece
 
-El menú **«...»** de la barra lateral gana una entrada en dos sitios:
+El menú **«...»** de la barra lateral gana una entrada en dos sitios, con la
+misma etiqueta y el icono de escudo:
 
 | Sitio | Etiqueta | Qué hace |
 | --- | --- | --- |
 | Menú «...» de una conversación | **Revisar con AiSecBox** | Abre esa conversación y le pasa el brief de revisión como prompt normal. |
-| Menú «...» de un workspace | **Nueva revisión con AiSecBox** | Abre una conversación nueva en ese proyecto y lanza la revisión ahí. |
+| Menú «...» de un workspace | **Revisar con AiSecBox** | Abre una conversación nueva en ese proyecto y lanza la revisión ahí. |
 
 Ambas entradas ejecutan el mismo comando que puedes escribir a mano:
 
@@ -89,7 +90,9 @@ el modelo y el modo de permisos de esa conversación.
   `scan_secrets`, `scan_skills`, `analyze_whois`, `get_findings`,
   `triage_findings`, `annotate_findings`, `manage_checklist`, `get_patch_plan`).
 - El `project_id` en `.aisecbox/project.json` (o `AISECBOX_PROJECT`). Si no
-  está, el agente te lo pide: el complemento nunca lo inventa.
+  está, el agente te lo pide: el complemento nunca lo inventa. Ese directorio
+  es local: ya está en `.gitignore` y no debe committearse, porque solo ata este
+  checkout a un proyecto de AiSecBox.
 - Docker, solo para la lane de secretos.
 - DSH `>=0.2.0 <0.3.0` (lo declara `engines.dsh`).
 

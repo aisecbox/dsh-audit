@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "Revisión con AiSecBox",
-    "description": "Añade «Revisar con AiSecBox» al menú «...» de una conversación y «Nueva revisión con AiSecBox» al de un workspace, además del comando /aisecbox-review. Cada uno lanza la revisión de seguridad de AiSecBox para ese proyecto: CVEs de dependencias, secretos, skills/MCP y WHOIS; después el triaje con la checklist compartida y los planes de parche de dependencias. Requiere aisecbox-cli con sesión iniciada y las tools del MCP AiSecBox montadas; la lane de secretos necesita además Docker."
+    "description": "Añade «Revisar con AiSecBox», con icono de escudo, al menú «...» de una conversación y al de un workspace, además del comando /aisecbox-review. Cada uno lanza la revisión de seguridad de AiSecBox para ese proyecto: CVEs de dependencias, secretos, skills/MCP y WHOIS; después el triaje con la checklist compartida y los planes de parche de dependencias. Requiere aisecbox-cli con sesión iniciada y las tools del MCP AiSecBox montadas; la lane de secretos necesita además Docker."
   }
 }

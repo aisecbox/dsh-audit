@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- La entrada del menú «...» de un workspace pasa a llamarse **Revisar con
+  AiSecBox**, igual que la de una conversación.
+- Ambas entradas muestran el icono de escudo en el menú.
+
 ## 1.0.0
 
 - Primera versión publicable.

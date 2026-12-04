@@ -2,7 +2,8 @@
  * Browser half of `dsh-aisecbox-audit`.
  *
  * Adds one action to the menus the app already ships for a conversation and
- * for a workspace, both labelled "Revisar con AiSecBox":
+ * for a workspace, both labelled "Revisar con AiSecBox" and marked with the
+ * same shield glyph:
  *   - a conversation row's "..." menu starts the review in that conversation;
  *   - a workspace header's "..." menu opens a new conversation in that project
  *     and starts the review there.
@@ -15,30 +16,66 @@
 
 window.__ModuleLoader__.load({
   id: 'dsh-aisecbox-audit',
-  factory() {
+  factory(require) {
     const NS = 'aisecboxAudit'
+    const React = require('react')
+    const h = React.createElement
+
+    /**
+     * Shield with a check, drawn with `currentColor` so the menu's own text
+     * color keeps it legible in light and dark themes.
+     * @returns {import('react').ReactElement} the 16px review glyph.
+     */
+    function ReviewIcon() {
+      return h('svg', {
+        viewBox: '0 0 16 16',
+        width: 16,
+        height: 16,
+        fill: 'none',
+        stroke: 'currentColor',
+        strokeWidth: 1.4,
+        strokeLinecap: 'round',
+        strokeLinejoin: 'round',
+        'aria-hidden': true,
+        focusable: false,
+        style: { display: 'block' },
+      },
+      h('path', { d: 'M8 1.75 13.1 3.5v4.35c0 2.85-1.95 4.8-5.1 6.4-3.15-1.6-5.1-3.55-5.1-6.4V3.5L8 1.75Z' }),
+      h('path', { d: 'm5.5 7.9 1.75 1.75 3.25-3.55' }))
+    }
 
     /** Review action label and failure copy, per supported locale. */
     const EN = {
-      'menu.session': 'Review with AiSecBox',
-      'menu.workspace': 'New review with AiSecBox',
+      'menu.review': 'Review with AiSecBox',
       'failed': 'Could not start the AiSecBox review. Check that aisecbox-cli and the AiSecBox MCP tools are available, then retry.',
     }
     const ES = {
-      'menu.session': 'Revisar con AiSecBox',
-      'menu.workspace': 'Nueva revisión con AiSecBox',
+      'menu.review': 'Revisar con AiSecBox',
       'failed': 'No se pudo iniciar la revisión con AiSecBox. Comprueba que aisecbox-cli y las tools del MCP AiSecBox están disponibles y vuelve a intentarlo.',
     }
 
     /** Command line shared with the Host definition. */
     const COMMAND_LINE = '/aisecbox-review'
 
+    /** Icon key the shared popup dispatches through the `contextMenu.icon` slot. */
+    const ICON_KEY = 'aisecbox-audit.review'
+
     return {
-      inject: ['contextMenus', 'locale', 'remote', 'remote.commands', 'uiWorkspace'],
+      inject: ['contextMenus', 'locale', 'remote', 'remote.commands', 'slots', 'uiWorkspace'],
       apply(ctx) {
         ctx.effect(
           () => ctx.locale.register(NS, { en: EN, es: ES }),
           'aisecbox-audit: client dictionaries',
+        )
+
+        // The popup renders action icons through a keyed slot: the action only
+        // carries `icon.key`, so the glyph component must be registered here.
+        ctx.effect(
+          () => ctx.slots.inject('contextMenu.icon', () => ctx.slots.register({
+            name: 'contextMenu.icon',
+            key: ICON_KEY,
+          }, ReviewIcon)),
+          'aisecbox-audit: review icon',
         )
 
         /**
@@ -67,7 +104,8 @@ window.__ModuleLoader__.load({
           order: 480,
           resolve: ({ sessionId }) => [{
             id: 'review',
-            label: ctx.locale.bind(NS)('menu.session'),
+            label: ctx.locale.bind(NS)('menu.review'),
+            icon: { key: ICON_KEY },
             separatorBefore: true,
             failureLabel: ctx.locale.bind(NS)('failed'),
             run: async () => {
@@ -89,7 +127,8 @@ window.__ModuleLoader__.load({
           order: 200,
           resolve: ({ workspaceId }) => [{
             id: 'review',
-            label: ctx.locale.bind(NS)('menu.workspace'),
+            label: ctx.locale.bind(NS)('menu.review'),
+            icon: { key: ICON_KEY },
             separatorBefore: true,
             failureLabel: ctx.locale.bind(NS)('failed'),
             run: async () => {
