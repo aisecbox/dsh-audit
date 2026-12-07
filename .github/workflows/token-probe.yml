@@ -1,0 +1,35 @@
+name: token-probe
+
+# Temporary diagnostic: verifies the NPM_TOKEN secret the publish workflow
+# receives. Prints only a fingerprint (length, prefix and a SHA-256 prefix),
+# never the token itself. Removed once the publication is fixed.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+
+      - name: Fingerprint
+        env:
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          echo "npm-version=$(npm --version)"
+          echo "token-length=${#NPM_TOKEN}"
+          echo "token-prefix=${NPM_TOKEN:0:4}"
+          echo "token-sha=$(printf %s "$NPM_TOKEN" | shasum -a 256 | cut -c1-12)"
+
+      - name: Whoami with the secret
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: npm whoami || true
