@@ -45,6 +45,7 @@ jobs:
           node --check index.js
           node --check client.js
           node scripts/check-manifest.mjs
+          node scripts/brief-smoke.mjs --only dast | grep -q 'scan_dast'
 
       - name: Skip when the version is already on npm
         id: published

@@ -26,5 +26,13 @@ jobs:
       - name: Bundle manifest
         run: node scripts/check-manifest.mjs
 
+      - name: Review brief
+        run: |
+          node scripts/brief-smoke.mjs --only dast > /tmp/brief-dast.txt
+          grep -q 'scan_dast' /tmp/brief-dast.txt
+          grep -q '5 ejecuciones DAST del mes' /tmp/brief-dast.txt
+          node scripts/brief-smoke.mjs > /tmp/brief-full.txt
+          grep -q 'DAST pasivo' /tmp/brief-full.txt
+
       - name: Packed file list
         run: npm pack --dry-run

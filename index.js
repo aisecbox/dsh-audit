@@ -10,6 +10,11 @@
  * The command only prepares and submits work; the review itself (scans, triage,
  * checklist, patch plans) is carried out by the agent with `aisecbox-cli` and
  * the AiSecBox MCP tools.
+ *
+ * The passive DAST lane is the one scan the brief does not drive through
+ * `aisecbox-cli`: it is metered (5 executions per project and month), so the
+ * brief reuses the month's completed execution when it exists and only spends
+ * quota when the project's plan grants `scan_dast`.
  */
 
 import { readFile } from 'node:fs/promises'
@@ -22,7 +27,7 @@ export const inject = ['commands']
 const COMMAND_NAME = 'aisecbox-review'
 
 /** Lane names accepted by `--only`. */
-const LANES = new Set(['deps', 'secrets', 'skills', 'whois'])
+const LANES = new Set(['deps', 'secrets', 'skills', 'whois', 'dast'])
 
 /**
  * Read the AiSecBox project id bound to a checkout.
@@ -72,13 +77,13 @@ function parseOnly(rawInput) {
   const match = /(?:^|\s)--only(?:=|\s+)([a-z]+)(?=\s|$)/u.exec(text)
   if (match === null) {
     if (/(?:^|\s)--only(?=\s|$)/u.test(text)) {
-      return { only: undefined, error: '`--only` necesita una lane: deps, secrets, skills o whois.' }
+      return { only: undefined, error: '`--only` necesita una lane: deps, secrets, skills, whois o dast.' }
     }
     return { only: undefined }
   }
   const lane = match[1]
   if (!LANES.has(lane)) {
-    return { only: undefined, error: `Lane desconocida "${lane}". Usa deps, secrets, skills o whois.` }
+    return { only: undefined, error: `Lane desconocida "${lane}". Usa deps, secrets, skills, whois o dast.` }
   }
   return { only: lane }
 }
@@ -89,14 +94,16 @@ const LANE_BRIEFS = {
   secrets: 'Céntrate solo en secretos: escaneo, triaje de los hallazgos y rotación de lo que quede expuesto.',
   skills: 'Céntrate solo en skills y configuración MCP: escaneo, corrección de los LP3 y triaje de lo demás.',
   whois: 'Céntrate solo en el dominio: WHOIS (y correo si aplica) y triaje de los hallazgos de dominio.',
+  dast: 'Céntrate solo en el DAST pasivo: reutiliza la ejecución del mes si ya existe, si no lanza `scan_dast` (y solo si el plan del proyecto lo incluye), y tria las filas FAIL/WARNING; las PASS no se anotan.',
 }
 
 /**
  * Build the review brief handed to the agent.
  * The steps are the operational loop used on the saas projects: preflight,
- * ecosystem extraction, the four scan lanes, triage with the shared checklist,
- * and dependency patches; it deliberately does not replace a formal
- * `security-audit` report with its own artifact contract.
+ * ecosystem extraction, the five scan lanes (the passive DAST one only when the
+ * project's plan grants it and reusing the month's execution), triage with the
+ * shared checklist, and dependency patches; it deliberately does not replace a
+ * formal `security-audit` report with its own artifact contract.
  * @param {object} context - Detected Session context.
  * @param {string | undefined} context.projectId - Resolved AiSecBox project id.
  * @param {string} context.cwd - Session working directory.
@@ -137,14 +144,20 @@ function buildBrief({ projectId, cwd, remote, only }) {
   if (only === undefined || only === 'whois') {
     push('Dominio: identifica el dominio del proyecto y ejecuta `aisecbox-cli whois <dominio>` → `analyze_whois`. Pregúntame si el dominio usa correo antes de pasarlo como `email_in_use`. Nunca escanees dominios de terceros.')
   }
-  push('Triaje: `get_findings` por ejecución → `triage_findings` (primero `dry_run: true` para ver los grupos) → `annotate_findings`. No marques `false_positive` sin evidencia; si dudas, `needs_review`.')
-  if (only === undefined || only === 'deps' || only === 'secrets' || only === 'skills') {
-    push('Remediación: antes de tocar código o dependencias crea la tarea en `manage_checklist` con `finding_id` y `execution_id`; al terminar complétala con `resolution` y anota `remediated`.')
+  if (only === undefined || only === 'dast') {
+    push('DAST pasivo (solo si el plan lo incluye y el proyecto tiene dominio): antes de gastar cuota, `get_latest_executions` y, si ya hay una ejecución `dast` COMPLETED del mes en curso, reutiliza su informe en vez de lanzar otra (salvo que te pida un análisis nuevo). Si no la hay, `scan_dast` sin argumentos: sondea el dominio principal y el resto de dominios del proyecto. Comprueba exposición https, validez y caducidad del certificado, versiones TLS (1.0/1.1 fuera, 1.3 dentro), intercambio de claves post-cuánticas (X25519MLKEM768), HSTS y redirección a https, cabeceras (Content-Security-Policy, anti-framing, X-Content-Type-Options), banners y flags de cookies. Cada llamada consume 1 de las 5 ejecuciones DAST del mes (mes natural UTC): no la repitas en la misma revisión, no sondees dominios de terceros y no uses `curl`/`nmap`/`whois` locales para «completar» el informe. Si el MCP responde que `scan_dast` no está autorizado para el proyecto, el plan no incluye el carril: dilo y sigue sin él, no intentes activarlo tú. Después lee `quota` y di cuántas quedan («quedan N ejecuciones este mes»); si el bloque falta, no inventes la cifra.')
+  }
+  const triage = 'Triaje: `get_findings` por ejecución → `triage_findings` (primero `dry_run: true` para ver los grupos) → `annotate_findings`. No marques `false_positive` sin evidencia; si dudas, `needs_review`.'
+  push(only === undefined || only === 'dast'
+    ? `${triage} En DAST las filas PASS son informativas y no se anotan: tria los FAIL y WARNING (y los UNKNOWN que haya que revisar). CAA no es DAST: se informa en \`analyze_whois\`.`
+    : triage)
+  if (only === undefined || only === 'deps' || only === 'secrets' || only === 'skills' || only === 'dast') {
+    push('Remediación: antes de tocar código, dependencias o la configuración de despliegue crea la tarea en `manage_checklist` con `finding_id` y `execution_id`; al terminar complétala con `resolution` y anota `remediated`.')
   }
   if (only === undefined || only === 'deps') {
     push('Parches: `get_patch_plan` → `aisecbox-cli patch apply --dry-run --message \'<plan_url>\'` → aplicar → refrescar el lockfile con el gestor del repo → reescanear.')
   }
-  push('Cierra con un resumen: qué se anotó, qué queda pendiente, qué credenciales hay que rotar y qué ficheros cambiaron. No hagas commit hasta que te lo pida.')
+  push('Cierra con un resumen: qué se anotó, qué queda pendiente, la postura DAST si la hubo (cabeceras, TLS, post-cuántico, cuota restante), qué credenciales hay que rotar y qué ficheros cambiaron. No hagas commit hasta que te lo pida.')
 
   lines.push('', 'Reglas: no subas secretos, no escanees terceros y no inventes IDs ni resultados.')
 
@@ -158,8 +171,8 @@ function buildBrief({ projectId, cwd, remote, only }) {
 export function apply(ctx) {
   ctx.effect(() => ctx.commands.register({
     name: COMMAND_NAME,
-    description: 'Lanza la revisión de seguridad de AiSecBox en esta sesión: CVEs de dependencias, secretos, skills/MCP y WHOIS; después triaje, checklist y planes de parche.',
-    input: { hint: '[--only deps|secrets|skills|whois]' },
+    description: 'Lanza la revisión de seguridad de AiSecBox en esta sesión: CVEs de dependencias, secretos, skills/MCP, WHOIS y DAST pasivo (si el plan lo incluye y gastando su cuota mensual); después triaje, checklist y planes de parche.',
+    input: { hint: '[--only deps|secrets|skills|whois|dast]' },
     recordInput: false,
     async handler(invocation) {
       const session = invocation.agent.session
@@ -197,7 +210,7 @@ export function apply(ctx) {
       return {
         kind: 'success',
         text: only === undefined
-          ? 'Revisión con AiSecBox iniciada: dependencias, secretos, skills y dominio; después triaje, checklist y parches.'
+          ? 'Revisión con AiSecBox iniciada: dependencias, secretos, skills, dominio y DAST pasivo (si el plan lo incluye); después triaje, checklist y parches.'
           : `Revisión con AiSecBox iniciada solo para ${only}.`,
       }
     },

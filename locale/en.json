@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "AiSecBox review",
-    "description": "Adds “Review with AiSecBox”, with a shield icon, to a conversation's and a workspace's “...” menus, plus the /aisecbox-review command. Each one submits the AiSecBox security review for that project: dependency CVEs, secrets, skills/MCP lint and WHOIS posture, then triage with the shared checklist and dependency patch plans. Requires aisecbox-cli signed in and the AiSecBox MCP tools mounted; the secrets lane also needs Docker."
+    "description": "Adds “Review with AiSecBox”, with a shield icon, to a conversation's and a workspace's “...” menus, plus the /aisecbox-review command. Each one submits the AiSecBox security review for that project: dependency CVEs, secrets, skills/MCP lint, WHOIS posture and passive DAST (HTTP headers, TLS, certificate and post-quantum key exchange, 5 executions per project per month, reusing the month's run first), then triage with the shared checklist and dependency patch plans. Requires aisecbox-cli signed in, the AiSecBox MCP tools mounted and, for the DAST lane, the scan_dast plan benefit; the secrets lane also needs Docker."
   }
 }

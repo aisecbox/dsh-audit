@@ -7,6 +7,9 @@
 Complemento (bundle) para [DeepSeek Harness](https://github.com/deepseek-ai/dsh)
 que añade la revisión de seguridad de **AiSecBox** a la app: escanear, triar,
 anotar en la checklist compartida, aplicar parches de dependencias y resumir.
+Incluye el **DAST pasivo** (cabeceras, TLS, certificado, intercambio post-cuántico
+y cookies) cuando el plan del proyecto lo permite; es un carril con cuota
+mensual, así que reutiliza el informe del mes antes de gastarla.
 
 Repositorio: [`aisecbox/dsh-audit`](https://github.com/aisecbox/dsh-audit).
 
@@ -51,6 +54,7 @@ Ambas entradas ejecutan el mismo comando que puedes escribir a mano:
 /aisecbox-review --only secrets  solo secretos
 /aisecbox-review --only skills   solo skills y MCP
 /aisecbox-review --only whois    solo dominio (WHOIS y correo)
+/aisecbox-review --only dast     solo DAST pasivo (consume cuota del plan)
 ```
 
 El complemento **no** ejecuta los escaneos por su cuenta: prepara el brief con el
@@ -70,21 +74,34 @@ el modelo y el modo de permisos de esa conversación.
    `scan_secrets`, con los valores enmascarados.
 6. **Dominio**: `whois <dominio>` → `analyze_whois`; pregunta antes si el
    dominio usa correo y no acepta dominios de terceros.
-7. **Triaje**: `get_findings` → `triage_findings` (`dry_run` primero) →
-   `annotate_findings`; sin `false_positive` sin evidencia.
-8. **Checklist**: tarea en `manage_checklist` antes de remediar, completada con
+7. **DAST pasivo** (solo si el plan lo incluye y hay dominio): reutiliza la
+   ejecución del mes si ya existe; si no, `scan_dast` sin argumentos. Comprueba
+   exposición https, certificado, TLS (1.0/1.1 fuera, 1.3 dentro), intercambio
+   de claves post-cuánticas, HSTS y redirección, cabeceras (CSP, anti-framing,
+   `X-Content-Type-Options`), banners y cookies. **Cada llamada consume 1 de las
+   5 del mes** (`dastExecutionsPerMonthPerProject`).
+8. **Triaje**: `get_findings` → `triage_findings` (`dry_run` primero) →
+   `annotate_findings`; sin `false_positive` sin evidencia. En DAST los PASS no
+   se anotan y CAA va en el carril de dominio.
+9. **Checklist**: tarea en `manage_checklist` antes de remediar, completada con
    `resolution` al terminar.
-9. **Parches**: `get_patch_plan` → `patch apply --dry-run` → aplicar →
-   refrescar lockfile → reescanear.
-10. **Resumen** y commit solo cuando lo pidas.
+10. **Parches**: `get_patch_plan` → `patch apply --dry-run` → aplicar →
+    refrescar lockfile → reescanear.
+11. **Resumen** y commit solo cuando lo pidas.
 
 ## Requisitos
 
 - `aisecbox-cli` en el `PATH` de la sesión, con sesión iniciada (`aisecbox-cli
   init`) y el proyecto dado de alta.
 - Las tools del MCP AiSecBox montadas en el perfil (`AiSecBox.cve_scan_vulnerabilities`,
-  `scan_secrets`, `scan_skills`, `analyze_whois`, `get_findings`,
-  `triage_findings`, `annotate_findings`, `manage_checklist`, `get_patch_plan`).
+  `scan_secrets`, `scan_skills`, `analyze_whois`, `scan_dast`,
+  `get_latest_executions`, `get_findings`, `triage_findings`,
+  `annotate_findings`, `manage_checklist`, `get_patch_plan`).
+- Para el carril DAST, el plan del proyecto debe incluir el beneficio
+  `scan_dast` (plan `runtime-security`, categoría `security-tools`) y el
+  proyecto tener dominio: el gateway solo lo añade a `allowedTools` en ese caso.
+  Si no está, la tool responde que no está autorizada y la revisión sigue sin
+  ese carril.
 - El `project_id` en `.aisecbox/project.json` (o `AISECBOX_PROJECT`). Si no
   está, el agente te lo pide: el complemento nunca lo inventa. Ese directorio
   es local: ya está en `.gitignore` y no debe committearse, porque solo ata este
@@ -96,6 +113,11 @@ el modelo y el modo de permisos de esa conversación.
 
 - Es una revisión operativa, no un informe formal de una skill como `security-audit`
   de CloudFlare con sus artefactos y validadores…
+- El DAST es **pasivo y con cuota**: el plan da 5 ejecuciones por proyecto y mes
+  natural UTC y cada llamada consume una, así que la revisión completa reutiliza
+  la ejecución del mes en curso antes de lanzar otra. No es un DAST activo: no
+  hay crawl, fuzzing, inyección ni enumeración de subdominios, y no sondea
+  puertos fuera de 80/443.
 - Las entradas del menú dependen del servicio de menús contextuales y del
   comando del Host: si el bundle está desactivado, no aparecen ni el comando ni
   las entradas.
@@ -112,6 +134,7 @@ Sin dependencias ni build:
 node --check index.js
 node --check client.js
 node scripts/check-manifest.mjs   # contrato del bundle, assets y metadatos
+node scripts/brief-smoke.mjs      # imprime el brief que recibe el agente
 npm pack --dry-run                # qué se publica
 ```
 

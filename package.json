@@ -1,6 +1,6 @@
 {
   "name": "@aisecbox/dsh-audit",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "AiSecBox security review for DeepSeek Harness: “Review with AiSecBox” in the conversation and workspace “...” menus, plus the /aisecbox-review command.",
   "keywords": [
     "dsh",
@@ -11,7 +11,8 @@
     "audit",
     "secrets",
     "cve",
-    "whois"
+    "whois",
+    "dast"
   ],
   "homepage": "https://github.com/aisecbox/dsh-audit#readme",
   "bugs": {
