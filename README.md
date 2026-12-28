@@ -2,7 +2,7 @@
 
 [![npm](https://img.shields.io/npm/v/@aisecbox/dsh-audit)](https://www.npmjs.com/package/@aisecbox/dsh-audit)
 [![license](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
-[![dsh](https://img.shields.io/badge/dsh-%3E%3D0.2.0%20%3C0.3.0-0b7285)](https://github.com/deepseek-ai/dsh)
+[![dsh](https://img.shields.io/badge/dsh-%5E0.4.0--rc.1-0b7285)](https://github.com/deepseek-ai/dsh)
 
 Complemento (bundle) para [DeepSeek Harness](https://github.com/deepseek-ai/dsh)
 que añade la revisión de seguridad de **AiSecBox** a la app: escanear, triar,
@@ -107,7 +107,7 @@ el modelo y el modo de permisos de esa conversación.
   es local: ya está en `.gitignore` y no debe committearse, porque solo ata este
   checkout a un proyecto de AiSecBox.
 - Docker, solo para la lane de secretos.
-- DSH `>=0.2.0 <0.3.0` (lo declara `engines.dsh`).
+- DSH 0.4: `^0.4.0-rc.1` (`>=0.4.0-rc.1 <0.5.0`; lo declara `engines.dsh`).
 
 ## Límites
 
@@ -135,6 +135,7 @@ node --check index.js
 node --check client.js
 node scripts/check-manifest.mjs   # contrato del bundle, assets y metadatos
 node scripts/brief-smoke.mjs      # imprime el brief que recibe el agente
+node scripts/client-smoke.mjs     # monta el cliente y prueba los menús y el comando
 npm pack --dry-run                # qué se publica
 ```
 

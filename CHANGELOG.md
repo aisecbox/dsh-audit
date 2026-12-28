@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.2.0
+
+- Compatibilidad con **DSH 0.4**: `engines.dsh` pasa a `^0.4.0-rc.1`
+  (`>=0.4.0-rc.1 <0.5.0`).
+- El cliente declara el servicio asociado con la sintaxis de DSH 0.4,
+  `remote:commands`, en lugar de `remote.commands` (el acceso a
+  `ctx.remote.commands` no cambia).
+- Verificadas contra DSH 0.4 las superficies que usa el plugin: comando Host
+  (`commands.register`), `sessionController.prompt`, `workingDirectory.get`,
+  `contextMenus.register` con iconos por clave, `locale.register` y
+  `uiWorkspace.openSession` / `connectWorkspace`.
+
 ## 1.1.0
 
 - La revisión incorpora el **DAST pasivo** de AiSecBox: exposición https, TLS

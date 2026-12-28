@@ -61,7 +61,9 @@ window.__ModuleLoader__.load({
     const ICON_KEY = 'aisecbox-audit.review'
 
     return {
-      inject: ['contextMenus', 'locale', 'remote', 'remote.commands', 'slots', 'uiWorkspace'],
+      // DSH 0.4 names associated service keys with `:` (`remote:commands`);
+      // property access stays dotted (`ctx.remote.commands`).
+      inject: ['contextMenus', 'locale', 'remote', 'remote:commands', 'slots', 'uiWorkspace'],
       apply(ctx) {
         ctx.effect(
           () => ctx.locale.register(NS, { en: EN, es: ES }),

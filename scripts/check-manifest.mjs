@@ -56,6 +56,9 @@ expect(Array.isArray(pkg.dsh?.client?.inject) && pkg.dsh.client.inject.length > 
 if (existsSync(join(root, 'client.js'))) {
   const client = readFileSync(join(root, 'client.js'), 'utf8')
   expect(client.includes(`id: '${pkg.name}'`), `client.js must register the module id '${pkg.name}'`)
+  const inject = /inject\s*:\s*\[([\s\S]*?)\]/.exec(client)?.[1] ?? ''
+  expect(/['"]remote:commands['"]/.test(inject), "client.js inject must use the associated service key 'remote:commands'")
+  expect(!/['"]remote\.[a-zA-Z]/.test(inject), 'client.js inject must not use legacy dotted associated service keys')
 }
 
 // Published entry points and bundled assets must exist.
